@@ -29,6 +29,7 @@ def register_cli_parser():
     parser = niftyreg_parse(parser)
     parser = pixel_parser(parser)
     parser = geometry_parser(parser)
+    parser = registration_options_parse(parser)
     parser = misc_parse(parser)
     parser = preprocessing_parser(parser)
 
@@ -100,6 +101,35 @@ def backend_parse(parser):
     return parser
 
 
+def registration_options_parse(parser):
+    """
+    Add the options that change what registration produces.
+
+    They live in their own group, apart from the general options in
+    misc_parse, so that tools built on brainreg (such as brainmapper) can
+    import them without clashing with flags of their own.
+    """
+    registration_parser = parser.add_argument_group("Registration options")
+    registration_parser.add_argument(
+        "--save-original-orientation",
+        dest="save_original_orientation",
+        action="store_true",
+        help="Option to save the atlas annotations in the same orientation "
+        "as the original data.",
+    )
+    registration_parser.add_argument(
+        "--brain-geometry",
+        "--brain_geometry",
+        dest="brain_geometry",
+        default="full",
+        choices=["full", "hemisphere_l", "hemisphere_r"],
+        help="Option to specify when the brain is not complete and which "
+        "part it is. Currently brainreg supports full ('full') brain, "
+        "and half hemispheres ('hemisphere_l'/'hemisphere_r').",
+    )
+    return parser
+
+
 def misc_parse(parser):
     misc_parser = parser.add_argument_group("Misc options")
     misc_parser.add_argument(
@@ -117,26 +147,6 @@ def misc_parse(parser):
         action="store_true",
         help="Debug mode. Will increase verbosity of logging and save all "
         "intermediate files for diagnosis of software issues.",
-    )
-
-    misc_parser.add_argument(
-        "--save-original-orientation",
-        dest="save_original_orientation",
-        action="store_true",
-        help="Option to save the atlas annotations in the same orientation "
-        "as the original data.",
-    )
-
-    misc_parser.add_argument(
-        "--brain_geometry",
-        default="full",
-        dest="brain_geometry",
-        help="Option to specify when the brain is not complete and which "
-        "part it is."
-        " Currently brainreg supports full ('full') brain, "
-        "and half hemispheres "
-        "('hemisphere_l'/'hemisphere_r').",
-        choices=["full", "hemisphere_l", "hemisphere_r"],
     )
 
     misc_parser.add_argument(
